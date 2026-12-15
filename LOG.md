@@ -8,3 +8,14 @@ Finished: Multi Head Self Attention block (attention.py)
 
 ### Bugs encountered
 - Packing as (3, B, N, H, D) made q @ k.T calculate similarity between heads instead of tokens. Need to use (3, B, H, N, D). 
+
+## 2026-12-15
+Finished: 
+- Unit test Multi Head Self Attention block with the PyTorch built in scaled_dot_product_attention 
+- Image patch tokenize and trainable position embedding (patch_embed.py)  
+
+### Key takeaway
+- Use Conv2d to extract patches and linear project to the desired feature dimension
+- nn.Parameter make a tensor trainable.
+- Way to init parameter (zeros, normal(Gaussian distribution)); rand[0,1) is not good, because all positive, mean is 0.5, that is too large.
+- torch.repeat copies data (increase memory use), can use expand to replace
