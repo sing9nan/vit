@@ -1,5 +1,6 @@
 import torch, torch.nn.functional as F
 from attention import MultiHeadSelfAttention
+from blocks import TransformerEncoderBlock
 import torch
 
 model = MultiHeadSelfAttention(10,5)
@@ -13,4 +14,7 @@ from patch_embed import PatchEmbedding
 p = PatchEmbedding(64,64,8,8)
 
 ins = torch.rand((3,64,64,3), dtype=torch.float32)
-p(ins)
+in1 = p(ins)
+
+model = TransformerEncoderBlock(8,4)
+model(in1)

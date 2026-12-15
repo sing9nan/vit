@@ -13,9 +13,12 @@ Finished: Multi Head Self Attention block (attention.py)
 Finished: 
 - Unit test Multi Head Self Attention block with the PyTorch built in scaled_dot_product_attention 
 - Image patch tokenize and trainable position embedding (patch_embed.py)  
+- Transformer encoder block
 
 ### Key takeaway
 - Use Conv2d to extract patches and linear project to the desired feature dimension
 - nn.Parameter make a tensor trainable.
 - Way to init parameter (zeros, normal(Gaussian distribution)); rand[0,1) is not good, because all positive, mean is 0.5, that is too large.
 - torch.repeat copies data (increase memory use), can use expand to replace
+- Norm is learnable after normalization we have gamma and beta to shift and scale the data
+- Layer norm over all channels in a sample (1 stats per sample), batch norm over one channel across batch (C stats, it also keep running stats), group norm over group of channels in a sample (G stats per sample).
