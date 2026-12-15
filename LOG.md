@@ -14,6 +14,7 @@ Finished:
 - Unit test Multi Head Self Attention block with the PyTorch built in scaled_dot_product_attention 
 - Image patch tokenize and trainable position embedding (patch_embed.py)  
 - Transformer encoder block
+- ViT block
 
 ### Key takeaway
 - Use Conv2d to extract patches and linear project to the desired feature dimension
@@ -22,3 +23,4 @@ Finished:
 - torch.repeat copies data (increase memory use), can use expand to replace
 - Norm is learnable after normalization we have gamma and beta to shift and scale the data
 - Layer norm over all channels in a sample (1 stats per sample), batch norm over one channel across batch (C stats, it also keep running stats), group norm over group of channels in a sample (G stats per sample).
+- ViT use the class token to do prediction or no class token and mean over the tokens
