@@ -1,6 +1,4 @@
-import torch.nn.functional as F
 import torch.nn as nn
-import torch
 from attention import MultiHeadSelfAttention
 
 class TransformerEncoderBlock(nn.Module):
