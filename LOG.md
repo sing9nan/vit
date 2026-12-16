@@ -24,3 +24,7 @@ Finished:
 - Norm is learnable after normalization we have gamma and beta to shift and scale the data
 - Layer norm over all channels in a sample (1 stats per sample), batch norm over one channel across batch (C stats, it also keep running stats), group norm over group of channels in a sample (G stats per sample).
 - ViT use the class token to do prediction or no class token and mean over the tokens
+
+## 2026-12-15
+Finished: 
+- Wrote unit test cases for all modules, all passed (test_attention.py)
