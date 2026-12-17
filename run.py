@@ -14,6 +14,7 @@ if __name__ == "__main__":
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--output", type=Path, default=Path("output/"))
     parser.add_argument("--overfit", action="store_true")
+    parser.add_argument("--augment", action="store_true")  
     
     args = parser.parse_args()
     if(args.action == "download"):

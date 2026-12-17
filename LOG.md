@@ -30,3 +30,10 @@ Finished:
 - Wrote unit test cases for all modules, all passed (test_attention.py)
 - Data loader (split training to 45000(train), 5000(val)), cli parser, training loop with confusion to select checkpoints
 - Overfit train for 10 images (passed)
+
+## 2026-12-17
+Finished: 
+- Image augmentation (crop, flip, noise)
+
+### Key takeaway
+- Crop flip help the model. They show the same object at different positions and orientation.

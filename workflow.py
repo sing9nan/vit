@@ -64,8 +64,8 @@ def train(args):
     mean = (np.mean(ds.data[train_idx], axis=(0,1,2)) / 255.0).astype(np.float32)
     std = (np.std(ds.data[train_idx], axis=(0,1,2)) / 255.0).astype(np.float32)
     
-    train_data = CIFARDataSet(ds.data[train_idx], ds.targets[train_idx], mean, std)
-    val_data = CIFARDataSet(ds.data[val_idx], ds.targets[val_idx], mean, std)
+    train_data = CIFARDataSet(ds.data[train_idx], ds.targets[train_idx], mean, std, args.augment)
+    val_data = CIFARDataSet(ds.data[val_idx], ds.targets[val_idx], mean, std, False)
     loader = DataLoader(
         train_data,
         batch_size= 2 if args.overfit else args.batch_size,
