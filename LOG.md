@@ -25,6 +25,8 @@ Finished:
 - Layer norm over all channels in a sample (1 stats per sample), batch norm over one channel across batch (C stats, it also keep running stats), group norm over group of channels in a sample (G stats per sample).
 - ViT use the class token to do prediction or no class token and mean over the tokens
 
-## 2026-12-15
+## 2026-12-16
 Finished: 
 - Wrote unit test cases for all modules, all passed (test_attention.py)
+- Data loader (split training to 45000(train), 5000(val)), cli parser, training loop with confusion to select checkpoints
+- Overfit train for 10 images (passed)
