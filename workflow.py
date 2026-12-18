@@ -95,14 +95,15 @@ def train(args):
         epoch_start = time.perf_counter()
         bar = tqdm(loader, desc=f"epoch {epoch}/{epochs}", leave=False, dynamic_ncols=True)
         for batch_index, batch in enumerate(bar, 1):
-            optimizer.zero_grad(set_to_none=True)
-            img = batch["image"].to(device)
-            label = batch["label"].to(device)
-            logits = model(img)
-            loss = F.cross_entropy(logits, label)
-            loss.backward()
-            optimizer.step()
-            losses.append(float(loss.detach()))
+            with torch.autocast(device_type=device, dtype=torch.float16, enabled=use_amp):
+                optimizer.zero_grad(set_to_none=True)
+                img = batch["image"].to(device)
+                label = batch["label"].to(device)
+                logits = model(img)
+                loss = F.cross_entropy(logits, label)
+                loss.backward()
+                optimizer.step()
+                losses.append(float(loss.detach()))
             bar.set_postfix(loss=f"{np.mean(losses):.4f}") 
 
         model.eval()
