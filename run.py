@@ -15,7 +15,15 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=Path("output/"))
     parser.add_argument("--overfit", action="store_true")
     parser.add_argument("--augment", action="store_true")  
-    
+    parser.add_argument("--layer", type=int, default=6)
+    parser.add_argument("--mlp-ratio", type=int, default=4)
+    parser.add_argument("--dim", type=int, default=192)
+    parser.add_argument("--patch", type=int, default=4)
+    parser.add_argument("--head", type=int, default=3)
+    parser.add_argument("--pos", choices={"learned","none","sincos"}, default="learned")
+    parser.add_argument("--lr", type=float, default=0.0003)
+    parser.add_argument("--weight-decay", type=float, default=0.0003)
+
     args = parser.parse_args()
     if(args.action == "download"):
         from data import download

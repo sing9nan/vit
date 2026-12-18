@@ -2,7 +2,7 @@ import torch.nn as nn
 import torch
 
 class PatchEmbedding(nn.Module):
-    def __init__(self, img_height:int, img_width:int, patch_size:int, feat_dim:int):
+    def __init__(self, img_height:int, img_width:int, patch_size:int, feat_dim:int, pos_emed:str):
         super().__init__()
         assert img_height % patch_size == 0 and img_width % patch_size == 0, f"{img_height}x{img_width} not divisible by patch {patch_size}"
 
@@ -14,8 +14,23 @@ class PatchEmbedding(nn.Module):
 
         self.extract_patch_proj = nn.Conv2d(3, self.dim, kernel_size=self.patch_size, stride=self.patch_size)
         self.class_token = nn.Parameter(torch.zeros((1,1,self.dim)))
-        self.pos_emb = nn.Parameter(torch.zeros(1,self.N+1,self.dim))
-        nn.init.trunc_normal_(self.pos_emb, std=0.02) # Start with small number
+        if(pos_emed == "learned"):
+            self.pos_emb = nn.Parameter(torch.zeros(1,self.N+1,self.dim))
+            nn.init.trunc_normal_(self.pos_emb, std=0.02) # Start with small number
+        elif(pos_emed == "sincos"):
+            pos = torch.arange(self.N+1).unsqueeze(-1)
+            i = torch.arange(self.dim//2)
+            odd = torch.sin(pos/(10000)**(2*i/self.dim))
+            even = torch.cos(pos/(10000)**(2*i/self.dim)) 
+
+            table = torch.zeros(1, self.N+1, self.dim)
+            table[:, :, 1::2] = odd
+            table[:, :, 0::2] = even
+            table[:, 0] = 0
+            self.register_buffer("pos_emb", table)
+        else:
+            self.register_buffer("pos_emb", torch.zeros(1, self.N+1, self.dim))
+        
 
     def forward(self, img):
         # img shape: B, H, W, C

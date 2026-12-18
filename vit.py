@@ -11,9 +11,11 @@ class ViT(nn.Module):
                  head:int, 
                  layer:int, 
                  num_classes:int, 
-                 mlp_ratio: int=4):
+                 mlp_ratio: int=4,
+                 pos_embed: str="learned",
+    ):
         super().__init__()
-        self.embed = PatchEmbedding(img_height,img_width,patch_size,dim)
+        self.embed = PatchEmbedding(img_height,img_width,patch_size,dim,pos_embed)
         self.encoder = nn.Sequential()
         for _ in range(layer): self.encoder.append(TransformerEncoderBlock(dim, head, mlp_ratio))
         self.norm = nn.LayerNorm(dim)

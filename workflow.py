@@ -80,10 +80,23 @@ def train(args):
         pin_memory=use_amp,
     )
 
-    cfg = MODEL_CONFIG["ViT_model"]
+    cfg = copy.deepcopy(MODEL_CONFIG["ViT_model"])
+    cfg.update(
+        patch=args.patch,
+        dim=args.dim,
+        head=args.head,
+        layer=args.layer,
+        mlp_ratio=args.mlp_ratio,
+        pos=args.pos, 
+    )
+    assert cfg["dim"] % cfg["head"] == 0, "dim must be divisible by head"
+    assert cfg["image_height"] % cfg["patch"] == 0, "patch must divide the image size"
+
     model = ViT(cfg["image_height"], cfg["image_width"], cfg["patch"], cfg["dim"],
-                cfg["head"], cfg["layer"], cfg["num_classes"], cfg["mlp_ratio"]).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=0.0003, weight_decay=0.0003)
+                cfg["head"], cfg["layer"], cfg["num_classes"], cfg["mlp_ratio"], cfg["pos"]).to(device)
+    n_params = sum(p.numel() for p in model.parameters())
+    print(f"{n_params:,}")
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     epochs = 1 if args.smoke else max(args.epochs, 1)
 
     history = []
