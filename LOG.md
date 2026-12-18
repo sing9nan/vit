@@ -34,6 +34,21 @@ Finished:
 ## 2026-12-17
 Finished: 
 - Image augmentation (crop, flip, noise)
+- 1D sincos positional embedding
+- sweep training script
+- Ablation comparision (layer, path_size, pos_embed)
 
+### Results:
+| Config | Params | Val acc | Δ vs baseline |
+|---|---|---|---|
+| Baseline (depth 6, patch 4, learned pos) | 2.69M | 78.2% | |
+| Depth 3 | 1.36M | 76.1% | −2.2 |
+| Depth 1 | 0.47M | 59.5% | −18.7 |
+| Patch 8 | 2.71M | 73.2% | −5.0 |
+| Pos embed: none | 2.68M | 69.7% | −8.5 |
+| Pos embed: sincos 1D | 2.68M | 77.4% | −0.8  |
+
+Setup: 100 epochs, batch 100, 45k/5k train/val split, constant lr 3e-4, fp32.
+Noise: epoch-to-epoch val ±0.6-0.7%; seed gap ≤1% on baseline but 2.6% on sincos.
 ### Key takeaway
 - Crop flip help the model. They show the same object at different positions and orientation.
