@@ -2,7 +2,7 @@ import torch.nn as nn
 import torch
 
 class PatchEmbedding(nn.Module):
-    def __init__(self, img_height:int, img_width:int, patch_size:int, feat_dim:int, pos_emed:str):
+    def __init__(self, img_height:int, img_width:int, patch_size:int, feat_dim:int, pos_embed:str):
         super().__init__()
         assert img_height % patch_size == 0 and img_width % patch_size == 0, f"{img_height}x{img_width} not divisible by patch {patch_size}"
 
@@ -14,10 +14,10 @@ class PatchEmbedding(nn.Module):
 
         self.extract_patch_proj = nn.Conv2d(3, self.dim, kernel_size=self.patch_size, stride=self.patch_size)
         self.class_token = nn.Parameter(torch.zeros((1,1,self.dim)))
-        if(pos_emed == "learned"):
+        if(pos_embed == "learned"):
             self.pos_emb = nn.Parameter(torch.zeros(1,self.N+1,self.dim))
             nn.init.trunc_normal_(self.pos_emb, std=0.02) # Start with small number
-        elif(pos_emed == "sincos"):
+        elif(pos_embed == "sincos"):
             pos = torch.arange(self.N+1).unsqueeze(-1)
             i = torch.arange(self.dim//2)
             odd = torch.sin(pos/(10000)**(2*i/self.dim))
