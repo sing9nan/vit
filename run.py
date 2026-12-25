@@ -1,5 +1,5 @@
 import argparse
-from workflow import train
+from workflow import train, evaluate
 from pathlib import Path
 
 if __name__ == "__main__":
@@ -23,7 +23,8 @@ if __name__ == "__main__":
     parser.add_argument("--pos", choices={"learned","none","sincos"}, default="learned")
     parser.add_argument("--lr", type=float, default=0.0003)
     parser.add_argument("--weight-decay", type=float, default=0.0003)
-
+    parser.add_argument("--model", type=str, default="output/checkpoint_best.pt")
+    parser.add_argument("--use_val", action="store_true") 
     args = parser.parse_args()
     if(args.action == "download"):
         from data import download
@@ -31,4 +32,4 @@ if __name__ == "__main__":
     elif(args.action == "train"):
         train(args) 
     elif(args.action == "evaluate"):
-        pass
+        evaluate(args)

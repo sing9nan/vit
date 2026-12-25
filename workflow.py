@@ -24,7 +24,8 @@ MODEL_CONFIG = {
         "head": 3,
         "layer": 6,
         "num_classes": 10,
-        "mlp_ratio": 4
+        "mlp_ratio": 4,
+        "pos": "learned",
     }
 }
 
@@ -184,3 +185,65 @@ def train(args):
             best_checkpoint=best_checkpoint,
         )
         atomic_save(recovery, args.output / "checkpoint_last.pt")
+
+def evaluate(args):
+    from vit import ViT
+    device = device_name(args.device)
+    use_amp = device == "cuda"
+
+    ds = datasets.CIFAR10("data", train=True, download=True)
+    g = torch.Generator().manual_seed(0)
+    perm = torch.randperm(50000, generator=g).tolist()
+    training_idx, val_idx = perm[:45000], perm[45000:]
+    mean = (np.mean(ds.data[training_idx], axis=(0,1,2)) / 255.0).astype(np.float32)
+    std = (np.std(ds.data[training_idx], axis=(0,1,2)) / 255.0).astype(np.float32)
+
+    if args.use_val:
+        ds.targets = np.array(ds.targets)
+        data = CIFARDataSet(ds.data[val_idx], ds.targets[val_idx], mean, std, False)
+
+    else:
+        ds = datasets.CIFAR10("data", train=False, download=True)
+        ds.targets = np.array(ds.targets)
+        data = CIFARDataSet(ds.data, ds.targets, mean, std, False)
+
+    loader = DataLoader(
+        data,
+        batch_size= 2 if args.overfit else args.batch_size,
+        num_workers=args.workers,
+        pin_memory=use_amp,
+    )
+
+    checkpoint = torch.load(args.model, map_location=device, weights_only=True)
+
+    cfg = checkpoint["config"]
+    model = ViT(cfg["image_height"], cfg["image_width"], cfg["patch"], cfg["dim"],
+                cfg["head"], cfg["layer"], cfg["num_classes"], cfg["mlp_ratio"], cfg["pos"]).to(device)
+    model.load_state_dict(checkpoint["model_state"])
+
+    model.eval()
+    confusions = torch.zeros((10,10),dtype=torch.int32)
+    with torch.inference_mode():
+        for batch in loader:
+            with torch.autocast(device_type=device, dtype=torch.float16, enabled=use_amp):
+                img = batch["image"].to(device)
+                label = batch["label"].to(device)
+                pred = model(img).argmax(dim=-1)
+                idx = label * 10 + pred 
+                confusions += torch.bincount(idx, minlength=10**2).reshape(10, 10).cpu()
+
+        class_recall = torch.diag(confusions) / torch.clamp((torch.sum(confusions,dim=1)),min=1)
+        class_precision = torch.diag(confusions) /  torch.clamp(torch.sum(confusions,dim=0), min=1) 
+        mean_recall = torch.mean(class_recall)
+        mean_precision = torch.mean(class_precision)
+        accuracy = torch.diag(confusions).sum() / confusions.sum()
+        metrics = {"Accuracy" : float(accuracy.numpy()),
+                    "Mean Recall": float(mean_recall.numpy()),
+                    "Mean precision": float(mean_precision.numpy()),
+                    "Class recall": class_recall.numpy().tolist(),
+                    "Class precision": class_precision.numpy().tolist()}
+        row = dict(model=args.model,
+                   results=metrics,
+                   config=cfg)
+        write_json(args.output / "evaluate.json", row)
+
