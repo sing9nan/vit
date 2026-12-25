@@ -159,7 +159,7 @@ def train(args):
             model_state=model.state_dict(),
             epoch=epoch,
             validation=metrics,
-            config = MODEL_CONFIG,
+            config = cfg,
         )
 
         if accuracy > best:
