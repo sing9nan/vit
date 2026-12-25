@@ -52,3 +52,20 @@ Setup: 100 epochs, batch 100, 45k/5k train/val split, constant lr 3e-4, fp32.
 Noise: epoch-to-epoch val ±0.6-0.7%; seed gap ≤1% on baseline but 2.6% on sincos.
 ### Key takeaway
 - Crop flip help the model. They show the same object at different positions and orientation.
+
+## 2026-12-24
+Finished: 
+- Checkpoint config saving fix
+- Evaluate function, evaluate on test or validation set
+- Precision from fp16 to bf16, allows wider range with less floating point precision
+- Replaced test script with pytest cases
+
+### Key takeaway
+- eval(): mode to eval mode, which stop all dropout and use the stored mean std for batch norm
+- inference_mode(): inference only, output is not saved for the later part of the training(backward) 
+- no_grad(): output is saved for later computation (ex. Frozen pretrain model)
+- validation still use training mean, std to normalize dataset, because we cannot know the inference mean std
+- buffer: not learnable parameters , parameter: learnable weights
+
+### Bug encountered
+- Checkpoint saving always save default model config, when the trained weight's config is changed, the evaluation load to default model and crash. 
