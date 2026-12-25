@@ -109,7 +109,7 @@ def train(args):
         epoch_start = time.perf_counter()
         bar = tqdm(loader, desc=f"epoch {epoch}/{epochs}", leave=False, dynamic_ncols=True)
         for batch_index, batch in enumerate(bar, 1):
-            with torch.autocast(device_type=device, dtype=torch.float16, enabled=use_amp):
+            with torch.autocast(device_type=device, dtype=torch.bfloat16, enabled=use_amp):
                 optimizer.zero_grad(set_to_none=True)
                 img = batch["image"].to(device)
                 label = batch["label"].to(device)
@@ -125,7 +125,7 @@ def train(args):
         with torch.inference_mode():
             for batch in validation:
                 with torch.autocast(
-                    device_type=device, dtype=torch.float16, enabled=use_amp
+                    device_type=device, dtype=torch.bfloat16, enabled=use_amp
                 ):
                     img = batch["image"].to(device)
                     label = batch["label"].to(device)
@@ -225,7 +225,7 @@ def evaluate(args):
     confusions = torch.zeros((10,10),dtype=torch.int32)
     with torch.inference_mode():
         for batch in loader:
-            with torch.autocast(device_type=device, dtype=torch.float16, enabled=use_amp):
+            with torch.autocast(device_type=device, dtype=torch.bfloat16, enabled=use_amp):
                 img = batch["image"].to(device)
                 label = batch["label"].to(device)
                 pred = model(img).argmax(dim=-1)
