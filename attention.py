@@ -21,6 +21,6 @@ class MultiHeadSelfAttention(nn.Module):
         dot = q @ k.transpose(2,3)
         A = torch.softmax(dot / torch.sqrt(torch.tensor(self.d)), dim=-1)
 
-        sum = A@v
-        sum = sum.transpose(1,2).reshape(B,N,C)
-        return self.proj(sum)
+        out = A@v
+        out = out.transpose(1,2).reshape(B,N,C)
+        return self.proj(out)

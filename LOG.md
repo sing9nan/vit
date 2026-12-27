@@ -22,23 +22,23 @@ Finished:
 - Way to init parameter (zeros, normal(Gaussian distribution)); rand[0,1) is not good, because all positive, mean is 0.5, that is too large.
 - torch.repeat copies data (increase memory use), can use expand to replace
 - Norm is learnable after normalization we have gamma and beta to shift and scale the data
-- Layer norm over all channels in a sample (1 stats per sample), batch norm over one channel across batch (C stats, it also keep running stats), group norm over group of channels in a sample (G stats per sample).
+- Layer norm over all channels in a token (1 stats per token), batch norm over one channel across batch (C stats, it also keep running stats), group norm over group of channels in a sample (G stats per sample).
 - ViT use the class token to do prediction or no class token and mean over the tokens
 
 ## 2026-12-16
 Finished: 
-- Wrote unit test cases for all modules, all passed (test_attention.py)
-- Data loader (split training to 45000(train), 5000(val)), cli parser, training loop with confusion to select checkpoints
+- Wrote unit test cases for all modules, all passed (test_modules.py)
+- Data loader (split training to 45000(train), 5000(val)), cli parser, training loop with confusion matrix to select checkpoints
 - Overfit train for 10 images (passed)
 
 ## 2026-12-17
 Finished: 
-- Image augmentation (crop, flip, noise)
+- Image augmentation (crop, flip)
 - 1D sincos positional embedding
 - sweep training script
-- Ablation comparision (layer, path_size, pos_embed)
+- Ablation comparison (layer, patch_size, pos_embed)
 
-### Results:
+### Results (with fp32):
 | Config | Params | Val acc | Δ vs baseline |
 |---|---|---|---|
 | Baseline (depth 6, patch 4, learned pos) | 2.69M | 78.2% | |
@@ -63,9 +63,20 @@ Finished:
 ### Key takeaway
 - eval(): mode to eval mode, which stop all dropout and use the stored mean std for batch norm
 - inference_mode(): inference only, output is not saved for the later part of the training(backward) 
-- no_grad(): output is saved for later computation (ex. Frozen pretrain model)
+- no_grad(): doesn't track gradient, but the output can be used in forward pass (ex. Frozen pretrain model)
 - validation still use training mean, std to normalize dataset, because we cannot know the inference mean std
 - buffer: not learnable parameters , parameter: learnable weights
 
 ### Bug encountered
 - Checkpoint saving always save default model config, when the trained weight's config is changed, the evaluation load to default model and crash. 
+
+## 2026-12-26
+Finished: 
+- All ablation run in bf16, plotting script
+- README
+- Move attention test to the test file
+- cosine schedule
+
+### Key takeaway
+- LR schedule help improved the model performance.
+

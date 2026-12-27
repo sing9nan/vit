@@ -19,10 +19,6 @@ class CIFARDataSet(Dataset):
     def __getitem__(self, index):
         img = torch.from_numpy(self.images[index])
         if self.do_augment:
-            # if(torch.rand(1) < 0.8):
-            #     noise = torch.normal(0,0.01,img.shape)
-            #     img = img + noise
-
             if(torch.rand(1) < 0.5):
                 img = torch.flip(img, dims=[1])
  
