@@ -9,10 +9,19 @@ def test_attention_output_shape(dim, head ):
     assert atten(input1).shape == input1.shape
 
 @pytest.mark.parametrize("head",[1,2,3,4,6])
-def test_attention_weighted_sum(head):
+def test_attention_matches_pytorch(head):
+    import torch.nn.functional as F
     from attention import MultiHeadSelfAttention
-    m = MultiHeadSelfAttention(192, head)
-    m.test(torch.randn(2, 16, 192))
+    B, N, dim = 2, 16, 192
+    m = MultiHeadSelfAttention(dim, head)
+    x = torch.randn(B, N, dim)
+
+    packed = m.qkv(x).reshape(B, N, 3, head, dim // head).permute(2, 0, 3, 1, 4)
+    q, k, v = packed
+    ref = F.scaled_dot_product_attention(q, k, v)
+    ref = m.proj(ref.transpose(1, 2).reshape(B, N, dim))
+
+    assert torch.allclose(m(x), ref, atol=1e-5)
 
 @pytest.mark.parametrize("B, input_w, patch_size, dim",[(1,32,4,192),(3,32,8,192)])
 def test_patch(B, input_w, patch_size, dim):
