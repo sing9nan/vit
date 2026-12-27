@@ -15,12 +15,12 @@ run_one() {            # run_one NAME SEED [extra flags...]
 }
 
 for seed in "${SEEDS[@]}"; do
-#   run_one noaug    "$seed"
-#   run_one aug      "$seed" --augment
-  # run_one depth1   "$seed" --augment --layer 1
-  # run_one depth3   "$seed" --augment --layer 3
-  # run_one patch8   "$seed" --augment --patch 8
-  run_one pos_none "$seed" --augment --pos none      # after sin-cos/none are built
-  # run_one pos_sin  "$seed" --augment --pos sincos
+  run_one noaug    "$seed"
+  run_one aug      "$seed" --augment
+  run_one depth1   "$seed" --augment --layer 1
+  run_one depth3   "$seed" --augment --layer 3
+  run_one patch8   "$seed" --augment --patch 8
+  run_one pos_none "$seed" --augment --pos none
+  run_one pos_sin  "$seed" --augment --pos sincos
 done
 echo "all done"
