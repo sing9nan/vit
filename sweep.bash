@@ -22,5 +22,6 @@ for seed in "${SEEDS[@]}"; do
   run_one patch8   "$seed" --augment --patch 8
   run_one pos_none "$seed" --augment --pos none
   run_one pos_sin  "$seed" --augment --pos sincos
+  run_one aug_cosine "$seed" --augment --schedule cosine
 done
 echo "all done"

@@ -25,6 +25,7 @@ if __name__ == "__main__":
     parser.add_argument("--weight-decay", type=float, default=0.0003)
     parser.add_argument("--model", type=str, default="output/checkpoint_best.pt")
     parser.add_argument("--use_val", action="store_true") 
+    parser.add_argument("--schedule", choices=["constant", "cosine"], default="constant")
     args = parser.parse_args()
     if(args.action == "download"):
         from data import download

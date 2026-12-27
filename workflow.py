@@ -13,7 +13,7 @@ from tqdm import tqdm
 import time
 
 from pathlib import Path
-
+import math
 MODEL_CONFIG = {
     "ViT_model": {
         "name": "ViT",
@@ -100,6 +100,16 @@ def train(args):
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     epochs = 1 if args.smoke else max(args.epochs, 1)
 
+    scheduler = None
+    if args.schedule == "cosine":
+        total, warm = epochs * len(loader), len(loader)
+        def lr_scale(step):
+            if step < warm:
+                return (step + 1) / warm
+            t = (step - warm) / max(1, total - warm)
+            return 0.01 + 0.99 * 0.5 * (1 + math.cos(math.pi * t))
+        scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_scale)
+
     history = []
     best = -1.0
     best_checkpoint = None
@@ -117,6 +127,8 @@ def train(args):
                 loss = F.cross_entropy(logits, label)
                 loss.backward()
                 optimizer.step()
+                if args.schedule == "cosine":
+                    scheduler.step()
                 losses.append(float(loss.detach()))
             bar.set_postfix(loss=f"{np.mean(losses):.4f}") 
 
@@ -146,6 +158,7 @@ def train(args):
             row = dict(
                 epoch=epoch,
                 loss=float(np.mean(losses)),
+                lr=optimizer.param_groups[0]["lr"],
                 validation=metrics,
                 seconds=time.perf_counter() - epoch_start,
             )
@@ -180,6 +193,7 @@ def train(args):
             **ckpt,
             resume_format=1,
             optimizer=optimizer.state_dict(),
+            scheduler=scheduler.state_dict() if scheduler else None,
             history=history,
             best=best,
             best_checkpoint=best_checkpoint,
